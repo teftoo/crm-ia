@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CRM IA — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f0f0ee; }
+    .page { display: grid; grid-template-columns: 1fr 1fr; width: 900px; min-height: 560px; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 40px rgba(0,0,0,0.07); }
+    .l { background: #f7f7f5; padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+    .blob { position: absolute; width: 340px; height: 340px; background: #0d7377; border-radius: 50%; bottom: -140px; right: -100px; opacity: 0.1; animation: breathe 5s ease-in-out infinite; }
+    @keyframes breathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+    .l-logo { display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; }
+    .l-dot { width: 26px; height: 26px; background: #1a1a1a; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.68rem; font-weight: 600; }
+    .l-name { font-size: 0.85rem; font-weight: 600; color: #1a1a1a; }
+    .l-mid { position: relative; z-index: 1; }
+    .l-mid h2 { font-size: 1.75rem; font-weight: 600; color: #1a1a1a; line-height: 1.25; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
+    .l-mid h2 span { color: #0d7377; }
+    .l-mid p { font-size: 0.82rem; color: #aaa; line-height: 1.75; }
+    .l-foot { font-size: 0.68rem; color: #ccc; position: relative; z-index: 1; }
+    .r { background: white; padding: 3rem 3.5rem; display: flex; flex-direction: column; justify-content: center; }
+    .r h1 { font-size: 1.4rem; font-weight: 600; color: #1a1a1a; letter-spacing: -0.03em; margin-bottom: 0.25rem; }
+    .r-sub { font-size: 0.8rem; color: #bbb; margin-bottom: 2.25rem; }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: 0.68rem; font-weight: 600; color: #bbb; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .field input { width: 100%; padding: 0.75rem 0.9rem; background: white; border: 1.5px solid #ebebeb; border-radius: 8px; font-size: 0.88rem; color: #1a1a1a; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.15s; }
+    .field input:focus { border-color: #0d7377; }
+    .field input.err { border-color: #e74c3c; animation: shake 0.35s ease; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+    .error-msg { font-size: 0.75rem; color: #e74c3c; margin-bottom: 1rem; display: none; }
+    .row { display: flex; justify-content: flex-end; margin-bottom: 1.75rem; }
+    .row a { font-size: 0.72rem; color: #bbb; text-decoration: none; cursor: pointer; }
+    .row a:hover { color: #0d7377; }
+    .btn { width: 100%; padding: 0.82rem; background: #1a1a1a; color: white; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s; }
+    .btn:hover { background: #0d7377; }
+    .btn:disabled { background: #ccc; cursor: not-allowed; }
+    .btn.ok { background: #16a34a; }
+    .btn-arrow { width: 18px; height: 18px; background: rgba(255,255,255,0.15); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; }
+    .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .foot { text-align: center; margin-top: 1.25rem; font-size: 0.72rem; color: #bbb; }
+    .foot a { color: #0d7377; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .foot a:hover { text-decoration: underline; }
+    @media (max-width: 700px) { .page { grid-template-columns: 1fr; width: 100%; min-height: 100vh; border-radius: 0; } .l { display: none; } }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="l">
+    <div class="blob"></div>
+    <div class="l-logo">
+      <div class="l-dot">C</div>
+      <span class="l-name">CRM IA</span>
+    </div>
+    <div class="l-mid">
+      <h2>Gestiona con<br><span>inteligencia</span></h2>
+      <p>Productos, precios y consultas<br>en lenguaje natural.</p>
+    </div>
+    <div class="l-foot">Universidad Franz Tamayo · 2026</div>
+  </div>
+  <div class="r">
+    <h1>Inicia sesión</h1>
+    <p class="r-sub">Ingresa tus credenciales para continuar</p>
+    <div class="field">
+      <label>Usuario</label>
+      <input type="text" id="usuario" placeholder="admin@gmail.com" autocomplete="username"/>
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password"/>
+    </div>
+    <div class="error-msg" id="errorMsg"></div>
+    <div class="row">
+      <a onclick="alert('Contacta al administrador')">¿Olvidaste tu contraseña?</a>
+    </div>
+    <button class="btn" id="btnLogin" onclick="doLogin()">
+      Continuar <div class="btn-arrow">→</div>
+    </button>
+    <div class="foot">
+      ¿Sin cuenta? <a onclick="alert('Contacta al administrador del sistema')">Solicitar acceso</a>
+    </div>
+  </div>
+</div>
+<script>
+  const API = "http://localhost:3000";
+  ["usuario","password"].forEach(id =>
+    document.getElementById(id).addEventListener("keydown", e => { if(e.key==="Enter") doLogin(); })
+  );
+  async function doLogin() {
+    const usuario  = document.getElementById("usuario").value.trim();
+    const password = document.getElementById("password").value;
+    const btn      = document.getElementById("btnLogin");
+    const err      = document.getElementById("errorMsg");
+    err.style.display = "none";
+    if (!usuario || !password) { showError("Completa todos los campos"); return; }
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div>';
+    try {
+      const res  = await fetch(`${API}/api/login`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({usuario,password}) });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        sessionStorage.setItem("crm_user", JSON.stringify(data.usuario || {usuario}));
+        btn.classList.add("ok");
+        btn.innerHTML = "✓ Acceso concedido";
+        setTimeout(() => window.location.href = "productos.html", 700);
+      } else {
+        showError(data.error || "Credenciales incorrectas");
+        btn.disabled = false;
+        btn.innerHTML = 'Continuar <div class="btn-arrow">→</div>';
+      }
+    } catch(e) {
+      showError("No se pudo conectar al servidor");
+      btn.disabled = false;
+      btn.innerHTML = 'Continuar <div class="btn-arrow">→</div>';
+    }
+  }
+  function showError(msg) {
+    const err = document.getElementById("errorMsg");
+    err.textContent = msg; err.style.display = "block";
+    const inp = document.getElementById("password");
+    inp.classList.add("err");
+    setTimeout(() => inp.classList.remove("err"), 400);
+  }
+</script>
+</body>
+</html>

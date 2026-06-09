@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CRM IA — Chatbot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #F8F7F5;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: #fff;
+      border-bottom: 0.5px solid #E8E6E1;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .brand-box {
+      width: 28px; height: 28px; background: #111; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 11px; font-weight: 500;
+    }
+    .brand-name { font-size: 13px; font-weight: 500; color: #111; }
+    .nav { display: flex; gap: 2px; }
+    .nav a {
+      font-size: 13px; padding: 5px 12px; border-radius: 7px;
+      color: #999; text-decoration: none; transition: color 0.15s, background 0.15s;
+    }
+    .nav a:hover { color: #111; background: #F3F2EF; }
+    .nav a.active { background: #F3F2EF; color: #111; font-weight: 500; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #1D9E75; display: flex; align-items: center;
+      justify-content: center; font-size: 11px; font-weight: 500; color: #fff;
+    }
+    .user-name { font-size: 13px; color: #555; }
+    .btn-salir {
+      font-size: 12px; color: #aaa; border: 0.5px solid #E0DED9;
+      padding: 4px 10px; border-radius: 7px; cursor: pointer;
+      background: none; font-family: inherit; transition: color 0.15s, border-color 0.15s;
+    }
+    .btn-salir:hover { color: #111; border-color: #bbb; }
+
+    /* ── Layout ── */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      max-width: 1060px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      gap: 14px;
+    }
+
+    /* ── Panel izquierdo ── */
+    .panel-left {
+      width: 300px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-card {
+      background: #fff;
+      border: 0.5px solid #E8E6E1;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .result-header {
+      padding: 12px 16px;
+      border-bottom: 0.5px solid #F0EEE9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .result-header-icon {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: #E1F5EE;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .result-header-icon svg { width: 13px; height: 13px; stroke: #1D9E75; fill: none; stroke-width: 2; }
+    .result-header h3 { font-size: 12px; font-weight: 500; color: #111; }
+    .result-badge {
+      margin-left: auto;
+      background: #E1F5EE; color: #0F6E56;
+      font-size: 10px; font-weight: 500;
+      padding: 2px 8px; border-radius: 20px;
+    }
+
+    .sql-box {
+      background: #111;
+      color: #7EE8A2;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      padding: 10px 14px;
+      border-bottom: 0.5px solid #F0EEE9;
+      white-space: pre-wrap;
+      word-break: break-all;
+      display: none;
+      animation: fadeIn 0.25s ease;
+      line-height: 1.6;
+    }
+
+    .result-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .result-empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: #ddd;
+    }
+    .result-empty svg { width: 28px; height: 28px; stroke: #ddd; fill: none; stroke-width: 1.5; margin-bottom: 10px; }
+    .result-empty p { font-size: 12px; color: #bbb; line-height: 1.6; }
+
+    .result-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .result-table th {
+      background: #F8F7F5; padding: 6px 8px;
+      text-align: left; font-size: 9px; font-weight: 500;
+      color: #bbb; text-transform: uppercase; letter-spacing: 0.08em;
+      border-bottom: 0.5px solid #F0EEE9;
+    }
+    .result-table td {
+      padding: 7px 8px; border-bottom: 0.5px solid #F8F7F5;
+      color: #333; max-width: 100px; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap;
+    }
+    .result-table tr { animation: fadeIn 0.2s ease; }
+    .result-table tr:hover td { background: #FAFFF9; }
+    .price-cell { color: #0F6E56; font-weight: 500; }
+    .badge-active {
+      color: #0F6E56; background: #E1F5EE;
+      padding: 2px 7px; border-radius: 20px; font-size: 10px;
+    }
+    .badge-inactive {
+      color: #888; background: #F3F2EF;
+      padding: 2px 7px; border-radius: 20px; font-size: 10px;
+    }
+
+    .result-footer {
+      padding: 8px 14px;
+      border-top: 0.5px solid #F0EEE9;
+      font-size: 11px; color: #bbb;
+      display: none;
+    }
+
+    /* ── Panel derecho — chat ── */
+    .panel-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .chat-card {
+      background: #fff;
+      border: 0.5px solid #E8E6E1;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .chat-head {
+      padding: 12px 16px;
+      border-bottom: 0.5px solid #F0EEE9;
+      display: flex; align-items: center; gap: 12px;
+      flex-shrink: 0;
+    }
+    .ai-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #E1F5EE; display: flex; align-items: center;
+      justify-content: center; position: relative;
+    }
+    .ai-avatar svg { width: 16px; height: 16px; stroke: #1D9E75; fill: none; stroke-width: 2; }
+    .ai-online {
+      position: absolute; bottom: 0; right: 0;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #1D9E75; border: 1.5px solid #fff;
+    }
+    .chat-head-info strong { font-size: 13px; font-weight: 500; color: #111; display: block; }
+    .chat-head-sub { font-size: 11px; color: #1D9E75; }
+    .btn-clear {
+      margin-left: auto;
+      background: none; border: 0.5px solid #E8E6E1;
+      padding: 4px 10px; border-radius: 7px;
+      font-size: 11px; color: #bbb; cursor: pointer;
+      font-family: inherit; transition: all 0.15s;
+    }
+    .btn-clear:hover { border-color: #E0453A; color: #E0453A; }
+
+    /* Mensajes */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scroll-behavior: smooth;
+    }
+    .chat-date {
+      text-align: center; font-size: 10px; color: #ccc;
+      padding: 4px 0; letter-spacing: 0.05em;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      word-break: break-word;
+      animation: msgIn 0.2s ease;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .msg-bot {
+      background: #F3F2EF; color: #111;
+      align-self: flex-start;
+      border-radius: 4px 14px 14px 14px;
+    }
+    .msg-user {
+      background: #111; color: #fff;
+      align-self: flex-end;
+      border-radius: 14px 4px 14px 14px;
+    }
+    .msg-sys {
+      background: #FFF9EC; color: #7A5C00;
+      align-self: flex-start;
+      border-radius: 4px 14px 14px 14px;
+      border: 0.5px solid #FAECC8;
+      font-size: 12px;
+    }
+    .msg-success {
+      background: #E1F5EE; color: #0F6E56;
+      align-self: flex-start;
+      border-radius: 4px 14px 14px 14px;
+      border: 0.5px solid #B6E8D4;
+      font-size: 12px;
+    }
+
+    /* Typing */
+    .typing {
+      background: #F3F2EF;
+      align-self: flex-start;
+      border-radius: 4px 14px 14px 14px;
+      padding: 10px 14px;
+      display: flex; gap: 4px; align-items: center;
+      animation: msgIn 0.2s ease;
+    }
+    .typing span {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #bbb;
+      animation: bounce 1.1s infinite;
+      display: inline-block;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.18s; }
+    .typing span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+
+    /* Quick buttons */
+    .quick-wrap {
+      padding: 8px 12px;
+      border-top: 0.5px solid #F0EEE9;
+      display: flex; flex-wrap: wrap; gap: 5px;
+      flex-shrink: 0;
+    }
+    .quick-btn {
+      padding: 4px 11px;
+      background: #fff; border: 0.5px solid #E8E6E1;
+      color: #555; border-radius: 20px;
+      font-size: 11px; cursor: pointer;
+      transition: all 0.15s; font-family: inherit;
+      white-space: nowrap;
+    }
+    .quick-btn:hover {
+      background: #E1F5EE; border-color: #1D9E75; color: #0F6E56;
+    }
+
+    /* Input bar */
+    .chat-input-bar {
+      display: flex; gap: 8px;
+      padding: 10px 12px;
+      border-top: 0.5px solid #F0EEE9;
+      flex-shrink: 0;
+    }
+    .chat-input-wrap {
+      flex: 1; position: relative;
+    }
+    .chat-input-wrap input {
+      width: 100%;
+      padding: 9px 14px;
+      border: 1px solid #E8E6E1;
+      border-radius: 22px;
+      font-size: 13px; outline: none;
+      font-family: inherit; color: #111;
+      background: #F8F7F5;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .chat-input-wrap input:focus {
+      border-color: #1D9E75;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(29,158,117,0.08);
+    }
+    .chat-input-wrap input::placeholder { color: #ccc; }
+    .btn-send {
+      background: #111; color: #fff;
+      border: none; border-radius: 22px;
+      padding: 9px 18px;
+      font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: background 0.2s;
+      font-family: inherit; white-space: nowrap;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-send svg { width: 13px; height: 13px; stroke: #fff; fill: none; stroke-width: 2.5; stroke-linecap: round; }
+    .btn-send:hover { background: #1D9E75; }
+    .btn-send:disabled { background: #ccc; cursor: not-allowed; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #111; color: #fff;
+      font-size: 12px; padding: 8px 18px;
+      border-radius: 10px; opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none; z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.ok   { background: #1D9E75; }
+    .toast.err  { background: #E0453A; }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E8E6E1; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="brand" href="#">
+      <div class="brand-box">C</div>
+      <span class="brand-name">CRM IA</span>
+    </a>
+    <nav class="nav">
+      <a href="productos.html">Productos</a>
+      <a href="chatbot.html" class="active">Chatbot IA</a>
+    </nav>
+  </div>
+  <div class="topbar-right">
+    <div class="avatar" id="avatarEl">AD</div>
+    <span class="user-name" id="userNameEl">Admin</span>
+    <button class="btn-salir" onclick="logout()">Salir</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Panel izquierdo -->
+  <div class="panel-left">
+    <div class="result-card">
+      <div class="result-header">
+        <div class="result-header-icon">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>Resultado SQL</h3>
+        <span class="result-badge" id="resultCount">—</span>
+      </div>
+      <div class="sql-box" id="sqlBox"></div>
+      <div class="result-body" id="resultBody">
+        <div class="result-empty">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <p>Haz una consulta al chatbot<br>para ver los resultados aquí</p>
+        </div>
+      </div>
+      <div class="result-footer" id="resultFooter"></div>
+    </div>
+  </div>
+
+  <!-- Panel derecho -->
+  <div class="panel-right">
+    <div class="chat-card">
+
+      <div class="chat-head">
+        <div class="ai-avatar">
+          <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg>
+          <div class="ai-online"></div>
+        </div>
+        <div class="chat-head-info">
+          <strong>Asistente CRM IA</strong>
+          <span class="chat-head-sub">En línea · responde al instante</span>
+        </div>
+        <button class="btn-clear" onclick="clearChat()">Limpiar</button>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-date">Hoy</div>
+        <div class="msg msg-bot">
+          Hola, soy tu asistente con IA. Puedo consultar tu base de datos en lenguaje natural.<br><br>Prueba los accesos rápidos o escribe tu propia pregunta.
+        </div>
+      </div>
+
+      <div class="quick-wrap">
+        <button class="quick-btn" onclick="sendQuick('Selecciona todos los productos')">Ver todos</button>
+        <button class="quick-btn" onclick="sendQuick('Selecciona todos los productos cuyo precio es mayor a 10')">Precio &gt; $10</button>
+        <button class="quick-btn" onclick="sendQuick('Selecciona todos los productos cuya categoría es teléfonos')">Teléfonos</button>
+        <button class="quick-btn" onclick="sendQuick('Actualiza todos los precios un 10%')">Actualizar +10%</button>
+        <button class="quick-btn" onclick="askDeleteById()">Eliminar por ID</button>
+      </div>
+
+      <div class="chat-input-bar">
+        <div class="chat-input-wrap">
+          <input
+            type="text"
+            id="chatInput"
+            placeholder="Escribe tu consulta en español…"
+            onkeydown="if(event.key==='Enter' && !event.shiftKey) sendChat()"
+          />
+        </div>
+        <button class="btn-send" id="btnSend" onclick="sendChat()">
+          Enviar
+          <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = "http://localhost:3000";
+
+  (function checkSession() {
+    const u = sessionStorage.getItem("crm_user");
+    if (!u) { window.location.href = "index.html"; return; }
+    const user = JSON.parse(u);
+    const name = user.usuario || user.nombre || "Admin";
+    document.getElementById("userNameEl").textContent = name;
+    document.getElementById("avatarEl").textContent = name.slice(0,2).toUpperCase();
+  })();
+
+  function logout() {
+    sessionStorage.clear();
+    window.location.href = "index.html";
+  }
+
+  function toast(msg, type = "") {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = "toast show " + type;
+    setTimeout(() => t.classList.remove("show"), 2800);
+  }
+
+  function appendMsg(html, who) {
+    const div = document.createElement("div");
+    div.className = "msg msg-" + who;
+    div.innerHTML = html;
+    const c = document.getElementById("chatMessages");
+    c.appendChild(div);
+    c.scrollTop = c.scrollHeight;
+    return div;
+  }
+
+  function appendTyping() {
+    const div = document.createElement("div");
+    div.className = "typing";
+    div.id = "typing-indicator";
+    div.innerHTML = "<span></span><span></span><span></span>";
+    const c = document.getElementById("chatMessages");
+    c.appendChild(div);
+    c.scrollTop = c.scrollHeight;
+    return div;
+  }
+
+  function clearChat() {
+    const c = document.getElementById("chatMessages");
+    c.innerHTML = '<div class="chat-date">Conversación limpiada</div>';
+    clearResult();
+  }
+
+  function clearResult() {
+    document.getElementById("sqlBox").style.display = "none";
+    document.getElementById("sqlBox").textContent = "";
+    document.getElementById("resultBody").innerHTML = `
+      <div class="result-empty">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <p>Haz una consulta al chatbot<br>para ver los resultados aquí</p>
+      </div>`;
+    document.getElementById("resultCount").textContent = "—";
+    document.getElementById("resultFooter").style.display = "none";
+  }
+
+  function sendQuick(text) {
+    document.getElementById("chatInput").value = text;
+    sendChat();
+  }
+
+  function askDeleteById() {
+    const id = prompt("ID del producto a eliminar:");
+    if (id && !isNaN(parseInt(id))) sendQuick(`Elimina el producto con id ${parseInt(id)}`);
+  }
+
+  async function sendChat() {
+    const input = document.getElementById("chatInput");
+    const text  = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    const btn = document.getElementById("btnSend");
+    btn.disabled = true;
+
+    appendMsg(text, "user");
+    const typing = appendTyping();
+
+    try {
+      const res  = await fetch(`${API}/api/query-productos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pregunta: text })
+      });
+      const data = await res.json();
+      typing.remove();
+
+      if (!res.ok) {
+        appendMsg("" + (data.error || "Error al procesar la consulta"), "sys");
+        if (data.sql) showSQL(data.sql, null, null);
+        btn.disabled = false;
+        return;
+      }
+
+      showSQL(data.sql, data.total, data.afectados);
+
+      if (data.datos !== undefined) {
+        if (data.datos.length === 0) {
+          appendMsg("No encontré productos que coincidan con esa consulta.", "bot");
+        } else {
+          appendMsg(
+            `Encontré <strong>${data.total}</strong> producto${data.total !== 1 ? "s" : ""}. Los resultados están en el panel izquierdo.`,
+            "bot"
+          );
+          renderTable(data.datos);
+        }
+      } else {
+        const isUpdate = data.sql && data.sql.toUpperCase().includes("UPDATE");
+        appendMsg(
+          `${data.mensaje || "Operación ejecutada."}<br><small style="opacity:0.6;font-size:11px">Filas afectadas: <strong>${data.afectados}</strong></small>`,
+          "success"
+        );
+        toast(data.mensaje || "Listo", "ok");
+      }
+
+    } catch(e) {
+      typing.remove();
+      appendMsg("No se pudo conectar al servidor. ¿Está corriendo el backend en el puerto 3000?", "sys");
+      toast("Error de conexión", "err");
+    }
+
+    btn.disabled = false;
+    document.getElementById("chatMessages").scrollTop = 99999;
+  }
+
+  function showSQL(sql, total, afectados) {
+    const box = document.getElementById("sqlBox");
+    box.textContent = sql;
+    box.style.display = "block";
+
+    const footer = document.getElementById("resultFooter");
+    if (total !== null && total !== undefined) {
+      footer.textContent = `${total} registro${total !== 1 ? "s" : ""} encontrado${total !== 1 ? "s" : ""}`;
+      document.getElementById("resultCount").textContent = total;
+    } else if (afectados !== null && afectados !== undefined) {
+      footer.textContent = `${afectados} fila${afectados !== 1 ? "s" : ""} afectada${afectados !== 1 ? "s" : ""}`;
+      document.getElementById("resultCount").textContent = afectados;
+    }
+    footer.style.display = "block";
+  }
+
+  function renderTable(datos) {
+    if (!datos || !datos.length) return;
+    const cols   = ["id_producto","producto","categoria","precio","estado"];
+    const labels = { id_producto:"ID", producto:"Producto", categoria:"Categoría", precio:"Precio", estado:"Estado" };
+
+    const header = cols.map(c => `<th>${labels[c]}</th>`).join("");
+    const rows = datos.map(row => {
+      const cells = cols.map(col => {
+        let val = row[col] !== undefined ? row[col] : "—";
+        if (col === "precio") return `<td><span class="price-cell">$${parseFloat(val).toFixed(2)}</span></td>`;
+        if (col === "estado") {
+          const cls = String(val).toLowerCase() === "activo" ? "badge-active" : "badge-inactive";
+          return `<td><span class="${cls}">${val}</span></td>`;
+        }
+        return `<td title="${val}">${val}</td>`;
+      });
+      return `<tr>${cells.join("")}</tr>`;
+    }).join("");
+
+    document.getElementById("resultBody").innerHTML = `
+      <table class="result-table">
+        <thead><tr>${header}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+</script>
+</body>
+</html>

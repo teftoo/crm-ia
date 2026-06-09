@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CRM IA — Productos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F8F7F5; color: #111; min-height: 100vh; }
+    .topbar { background: #fff; border-bottom: 0.5px solid #E8E6E1; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; position: sticky; top: 0; z-index: 10; }
+    .topbar-left { display: flex; align-items: center; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .brand-box { width: 28px; height: 28px; background: #111; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 500; }
+    .brand-name { font-size: 13px; font-weight: 500; color: #111; }
+    .nav { display: flex; gap: 2px; }
+    .nav a { font-size: 13px; padding: 5px 12px; border-radius: 7px; color: #999; text-decoration: none; transition: color 0.15s, background 0.15s; }
+    .nav a:hover { color: #111; background: #F3F2EF; }
+    .nav a.active { background: #F3F2EF; color: #111; font-weight: 500; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1D9E75; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: #fff; }
+    .user-name { font-size: 13px; color: #555; }
+    .btn-salir { font-size: 12px; color: #aaa; border: 0.5px solid #E0DED9; padding: 4px 10px; border-radius: 7px; cursor: pointer; background: none; font-family: inherit; transition: color 0.15s, border-color 0.15s; }
+    .btn-salir:hover { color: #111; border-color: #bbb; }
+    .page { max-width: 960px; margin: 0 auto; padding: 32px 28px; }
+    .page-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; }
+    .page-title { font-size: 22px; font-weight: 500; letter-spacing: -0.3px; }
+    .page-sub { font-size: 12px; color: #aaa; margin-top: 3px; }
+    .btn-add { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; background: #111; color: #fff; border: none; padding: 8px 16px; border-radius: 9px; cursor: pointer; font-family: inherit; transition: background 0.2s; }
+    .btn-add:hover { background: #1D9E75; }
+    .btn-add svg { width: 13px; height: 13px; stroke: #fff; fill: none; stroke-width: 2.5; stroke-linecap: round; }
+    .filters { display: flex; align-items: center; gap: 6px; margin-bottom: 22px; flex-wrap: wrap; }
+    .pill { font-size: 12px; padding: 5px 12px; border-radius: 20px; border: 0.5px solid #E8E6E1; background: #fff; color: #888; cursor: pointer; transition: all 0.15s; user-select: none; }
+    .pill:hover { border-color: #ccc; color: #111; }
+    .pill.active { border-color: #111; color: #111; font-weight: 500; }
+    .pill.active-green { border-color: #1D9E75; color: #0F6E56; background: #E1F5EE; font-weight: 500; }
+    .filter-sep { width: 0.5px; height: 16px; background: #E8E6E1; margin: 0 2px; }
+    .search-wrap { margin-left: auto; display: flex; align-items: center; gap: 7px; border: 0.5px solid #E8E6E1; background: #fff; border-radius: 9px; padding: 5px 11px; transition: border-color 0.15s; }
+    .search-wrap:focus-within { border-color: #1D9E75; }
+    .search-wrap svg { width: 14px; height: 14px; stroke: #ccc; fill: none; stroke-width: 2; stroke-linecap: round; flex-shrink: 0; }
+    .search-wrap input { border: none; outline: none; font-size: 12px; color: #111; background: transparent; width: 140px; font-family: inherit; }
+    .search-wrap input::placeholder { color: #ccc; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 10px; }
+    .card { background: #fff; border: 0.5px solid #E8E6E1; border-radius: 14px; overflow: hidden; transition: border-color 0.15s, transform 0.15s; cursor: pointer; }
+    .card:hover { border-color: #ccc; transform: translateY(-1px); }
+    .card.inactive { opacity: 0.65; }
+    .card-img { height: 130px; background: #F3F2EF; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .card-img svg { width: 34px; height: 34px; stroke: #ccc; fill: none; stroke-width: 1.5; position: absolute; }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
+    .card:hover .card-img img { transform: scale(1.04); }
+    .card-img img.hidden { display: none; }
+    .status-badge { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 4px; font-size: 10px; letter-spacing: 0.03em; }
+    .status-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .status-active .status-dot { background: #1D9E75; }
+    .status-active span { color: #0F6E56; font-weight: 500; }
+    .status-inactive .status-dot { background: #bbb; }
+    .status-inactive span { color: #aaa; }
+    .card-body { padding: 14px 16px 16px; }
+    .card-eyebrow { font-size: 9px; letter-spacing: 0.13em; text-transform: uppercase; color: #bbb; margin-bottom: 5px; }
+    .card-name { font-size: 14px; font-weight: 500; color: #111; margin-bottom: 4px; line-height: 1.3; }
+    .card-desc { font-size: 12px; color: #aaa; line-height: 1.55; margin-bottom: 14px; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .card-price { font-size: 17px; font-weight: 400; color: #111; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; }
+    .card-actions { display: flex; gap: 6px; }
+    .btn-card { font-size: 11px; padding: 4px 10px; border-radius: 7px; border: 0.5px solid #E8E6E1; background: transparent; color: #888; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    .btn-card:hover { border-color: #bbb; color: #111; }
+    .btn-card.danger { color: #E24B4A; border-color: #f5c1c1; }
+    .btn-card.danger:hover { background: #fcebeb; border-color: #E24B4A; }
+    .empty { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: #bbb; }
+    .empty svg { width: 36px; height: 36px; stroke: #ddd; fill: none; stroke-width: 1.5; margin-bottom: 12px; }
+    .empty p { font-size: 13px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.25); z-index: 100; align-items: center; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; width: 420px; max-width: calc(100vw - 32px); padding: 28px; border: 0.5px solid #E8E6E1; }
+    .modal-title { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+    .modal-sub { font-size: 12px; color: #aaa; margin-bottom: 22px; }
+    .form-field { margin-bottom: 14px; }
+    .form-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #bbb; font-weight: 500; display: block; margin-bottom: 5px; }
+    .form-field input, .form-field textarea, .form-field select { width: 100%; padding: 9px 12px; border: 1px solid #E8E6E1; border-radius: 9px; font-size: 13px; color: #111; font-family: inherit; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; resize: vertical; }
+    .form-field input:focus, .form-field textarea:focus, .form-field select:focus { border-color: #1D9E75; box-shadow: 0 0 0 3px rgba(29,158,117,0.08); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+    .btn-cancel { font-size: 12px; padding: 8px 16px; border-radius: 9px; border: 0.5px solid #E8E6E1; background: none; color: #888; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    .btn-cancel:hover { border-color: #bbb; color: #111; }
+    .btn-save { font-size: 12px; padding: 8px 16px; border-radius: 9px; background: #111; color: #fff; border: none; cursor: pointer; font-family: inherit; font-weight: 500; transition: background 0.2s; }
+    .btn-save:hover { background: #1D9E75; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px); background: #111; color: #fff; font-size: 12px; padding: 9px 18px; border-radius: 10px; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 200; white-space: nowrap; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="brand" href="#">
+      <div class="brand-box">C</div>
+      <span class="brand-name">CRM IA</span>
+    </a>
+    <nav class="nav">
+      <a href="productos.html" class="active">Productos</a>
+      <a href="chatbot.html">Chatbot IA</a>
+    </nav>
+  </div>
+  <div class="topbar-right">
+    <div class="avatar" id="avatarEl">AD</div>
+    <span class="user-name" id="userNameEl">Admin</span>
+    <button class="btn-salir" onclick="salir()">Salir</button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Productos</div>
+      <div class="page-sub" id="countLabel">Cargando catálogo…</div>
+    </div>
+    <button class="btn-add" onclick="abrirModal()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nuevo producto
+    </button>
+  </div>
+
+  <div class="filters">
+    <div class="pill active" data-cat="Todos" onclick="filtrar(this,'cat')">Todos</div>
+    <div class="pill" data-cat="Teléfonos" onclick="filtrar(this,'cat')">Teléfonos</div>
+    <div class="pill" data-cat="Computadoras" onclick="filtrar(this,'cat')">Computadoras</div>
+    <div class="pill" data-cat="Audio" onclick="filtrar(this,'cat')">Audio</div>
+    <div class="filter-sep"></div>
+    <div class="pill active-green" data-est="Activo" onclick="filtrar(this,'est')">Activos</div>
+    <div class="pill" data-est="Inactivo" onclick="filtrar(this,'est')">Inactivos</div>
+    <div class="pill" data-est="Todos" onclick="filtrar(this,'est')">Todos</div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar producto…" oninput="renderGrid()"/>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="cerrarModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="modalTitle">Nuevo producto</div>
+    <div class="modal-sub">Completa los campos del catálogo</div>
+    <input type="hidden" id="editId"/>
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label">Nombre</label>
+        <input type="text" id="fNombre" placeholder="Ej. iPhone 15 Pro"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Precio (USD)</label>
+        <input type="number" id="fPrecio" placeholder="0.00" min="0" step="0.01"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label">Categoría</label>
+        <select id="fCategoria">
+          <option value="Teléfonos">Teléfonos</option>
+          <option value="Computadoras">Computadoras</option>
+          <option value="Audio">Audio</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Estado</label>
+        <select id="fEstado">
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Descripción</label>
+      <textarea id="fDesc" rows="2" placeholder="Breve descripción del producto…"></textarea>
+    </div>
+    <div class="form-field">
+      <label class="form-label">URL de imagen (opcional)</label>
+      <input type="text" id="fImagen" placeholder="https://…"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn-save" onclick="guardarProducto()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = "http://localhost:3000";
+  let productos = [];
+  let filtroCat = "Todos";
+  let filtroEst = "Activo";
+
+  const user = JSON.parse(sessionStorage.getItem("crm_user") || "{}");
+  if (user.user) {
+    document.getElementById("avatarEl").textContent = user.user.substring(0,2).toUpperCase();
+    document.getElementById("userNameEl").textContent = user.user;
+  }
+
+  async function cargarProductos() {
+    try {
+      const res = await fetch(`${API}/api/productos`);
+      if (!res.ok) throw new Error();
+      productos = await res.json();
+    } catch(e) {
+      showToast("Sin conexión al servidor");
+      productos = [];
+    }
+    renderGrid();
+  }
+
+  const iconos = {
+    "Teléfonos":    `<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>`,
+    "Computadoras": `<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+    "Audio":        `<svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+    "Otro":         `<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3"/></svg>`
+  };
+
+  function renderGrid() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const lista = productos.filter(p => {
+      const matchCat = filtroCat === "Todos" || p.categoria === filtroCat;
+      const matchEst = filtroEst === "Todos" || p.estado === filtroEst;
+      const matchQ   = !q || (p.producto||"").toLowerCase().includes(q) || (p.descripcion||"").toLowerCase().includes(q);
+      return matchCat && matchEst && matchQ;
+    });
+
+    const total = productos.length;
+    const visibles = lista.length;
+    document.getElementById("countLabel").textContent =
+      visibles === total
+        ? `${total} producto${total !== 1 ? "s" : ""} en tu catálogo`
+        : `${visibles} de ${total} productos`;
+
+    const grid = document.getElementById("grid");
+    if (!lista.length) {
+      grid.innerHTML = `<div class="empty">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+        <p>Sin productos para este filtro</p>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = lista.map(p => {
+      const activo = p.estado === "Activo";
+      const icono = iconos[p.categoria] || iconos["Otro"];
+      return `
+        <div class="card${activo ? '' : ' inactive'}">
+          <div class="card-img">
+            ${p.imagen ? `<img src="${p.imagen}" alt="${p.producto}" onerror="this.classList.add('hidden')"/>` : ''}
+            ${icono}
+            <div class="status-badge status-${activo ? 'active' : 'inactive'}">
+              <div class="status-dot"></div>
+              <span>${p.estado}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-eyebrow">${p.categoria}</div>
+            <div class="card-name">${p.producto}</div>
+            <div class="card-desc">${p.descripcion || '—'}</div>
+            <div class="card-footer">
+              <div class="card-price">$${Number(p.precio).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+              <div class="card-actions">
+                <button class="btn-card danger" onclick="eliminarProducto(${p.id_producto}, event)">Eliminar</button>
+                <button class="btn-card" onclick="editarProducto(${p.id_producto}, event)">Editar</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function filtrar(el, tipo) {
+    if (tipo === 'cat') {
+      document.querySelectorAll('[data-cat]').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      filtroCat = el.dataset.cat;
+    } else {
+      document.querySelectorAll('[data-est]').forEach(p => p.classList.remove('active','active-green'));
+      el.classList.add(el.dataset.est === 'Activo' ? 'active-green' : 'active');
+      filtroEst = el.dataset.est;
+    }
+    renderGrid();
+  }
+
+  function abrirModal(p = null) {
+    document.getElementById("modalTitle").textContent = p ? "Editar producto" : "Nuevo producto";
+    document.getElementById("editId").value      = p ? p.id_producto : "";
+    document.getElementById("fNombre").value     = p ? p.producto : "";
+    document.getElementById("fPrecio").value     = p ? p.precio : "";
+    document.getElementById("fCategoria").value  = p ? p.categoria : "Teléfonos";
+    document.getElementById("fEstado").value     = p ? p.estado : "Activo";
+    document.getElementById("fDesc").value       = p ? (p.descripcion || "") : "";
+    document.getElementById("fImagen").value     = p ? (p.imagen || "") : "";
+    document.getElementById("modalBackdrop").classList.add("open");
+  }
+
+  function cerrarModal(e) {
+    if (!e || e.target === document.getElementById("modalBackdrop"))
+      document.getElementById("modalBackdrop").classList.remove("open");
+  }
+
+  function editarProducto(id, e) {
+    e && e.stopPropagation();
+    const p = productos.find(x => x.id_producto === id);
+    if (p) abrirModal(p);
+  }
+
+  async function eliminarProducto(id, e) {
+    e && e.stopPropagation();
+    if (!confirm("¿Eliminar este producto?")) return;
+    try {
+      const res = await fetch(`${API}/api/productos/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      showToast("Producto eliminado");
+      cargarProductos();
+    } catch {
+      showToast("Error al eliminar");
+    }
+  }
+
+  async function guardarProducto() {
+    const id = document.getElementById("editId").value;
+    const body = {
+      producto:    document.getElementById("fNombre").value.trim(),
+      precio:      parseFloat(document.getElementById("fPrecio").value),
+      categoria:   document.getElementById("fCategoria").value,
+      estado:      document.getElementById("fEstado").value,
+      descripcion: document.getElementById("fDesc").value.trim(),
+      imagen:      document.getElementById("fImagen").value.trim()
+    };
+    if (!body.producto || isNaN(body.precio)) { showToast("Nombre y precio son obligatorios"); return; }
+    try {
+      const url    = id ? `${API}/api/productos/${id}` : `${API}/api/productos`;
+      const method = id ? "PUT" : "POST";
+      const res    = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error();
+      showToast(id ? "Producto actualizado" : "Producto creado");
+      cerrarModal();
+      cargarProductos();
+    } catch {
+      showToast("Error al guardar");
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2400);
+  }
+
+  function salir() {
+    sessionStorage.clear();
+    window.location.href = "index.html";
+  }
+
+  cargarProductos();
+</script>
+</body>
+</html>
